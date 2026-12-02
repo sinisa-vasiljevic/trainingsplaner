@@ -1,6 +1,6 @@
 {
   "app": "Trainingsplaner",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "buildDate": "2026-12-02",
-  "source": "Kostenlose zeitgesteuerte Plananzeige ohne Cloud Functions"
+  "source": "Automatische Planwechsel mit Aktualisierung in geoeffneter App"
 }
