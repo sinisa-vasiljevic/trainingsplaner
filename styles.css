@@ -22,11 +22,11 @@
 /* 1.4.0 Planwechsel */
 .schedule-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:11px;padding:10px;box-shadow:var(--shadow)}.schedule-row small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}.schedule-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.schedule-actions button{font-size:.78rem;padding:7px}.master-section details{margin-top:7px}.master-section details summary{padding:9px;cursor:pointer;font-weight:750}
 
-/* Deutlich hervorgehobene automatische Planaktivierung, nur Master-Verwaltung */
-.master-section.plan-activation-highlight{background:#dff2ff;border:3px solid #1474b8;border-radius:18px;padding:16px;box-shadow:0 5px 18px rgba(12,78,135,.16);margin:16px 0 22px}
+/* Master: geplante Trainingsplaene sofort sichtbar hervorheben */
+.master-section.plan-activation-highlight{background:#dff1ff;border:3px solid #1576b8;border-radius:17px;padding:15px;box-shadow:0 5px 16px rgba(12,78,135,.15);margin:16px 0 22px}
 .plan-activation-highlight .master-heading h2{color:#064a80;font-weight:900}
-.plan-activation-highlight .activation-count{display:inline-block;background:#fff;color:#075b96;border:1px solid #7cb5df;border-radius:999px;padding:4px 9px;font-size:.76rem;white-space:nowrap;vertical-align:middle}
+.plan-activation-highlight .activation-count{display:inline-block;background:white;color:#075b96;border:1px solid #7cb5df;border-radius:999px;padding:4px 9px;font-size:.76rem;white-space:nowrap;vertical-align:middle}
 .plan-activation-highlight #scheduleAdd{background:#087b3a;color:#fff;border:2px solid #06652f;border-radius:11px;font-weight:850;box-shadow:0 2px 7px rgba(0,80,38,.18)}
 .plan-activation-highlight .master-list{background:transparent}
-.plan-activation-highlight .schedule-row{background:#fff;border:1px solid #b4d7ec;box-shadow:0 2px 7px rgba(6,74,128,.1)}
+.plan-activation-highlight .schedule-row{background:#fff;border:1px solid #b4d7ec;border-radius:12px;box-shadow:0 2px 7px rgba(6,74,128,.1);margin:8px 0}
 @media(max-width:480px){.master-section.plan-activation-highlight{padding:12px}.plan-activation-highlight .master-heading{gap:8px;flex-wrap:wrap}.plan-activation-highlight #scheduleAdd{width:100%}}
