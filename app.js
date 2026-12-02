@@ -61,23 +61,20 @@ const groups=[['plans','Trainingspläne'],['teams','Teams'],['pitches','Plätze'
 function row(k,x,i,a){const plan=k==='plans',deletable=['teams','pitches','sides','cabins'].includes(k),canDelete=!plan||a.length>1;return `<div class="master-row ${plan?'plan-row':''} ${plan&&x.id===state.activePlan?'user-active-plan':''}"><div class="master-info"><strong>${esc(x.name)}</strong><small>${x.active===false?'Inaktiv':'Aktiv'}${plan&&x.id===state.activePlan?' · ✓ Für Benutzer aktiv':''}</small></div><div class="row-actions"><button class="move-btn" data-move="${k}:${x.id}:-1" ${i===0?'disabled':''}>↑</button><button class="move-btn" data-move="${k}:${x.id}:1" ${i===a.length-1?'disabled':''}>↓</button><button class="edit-mini" data-edit="${k}:${x.id}">Bearbeiten</button>${plan?`<button class="edit-mini activate-plan" data-activate-plan="${x.id}" ${x.id===state.activePlan?'disabled':''}>${x.id===state.activePlan?'Für Benutzer aktiv':'Für Benutzer aktivieren'}</button><button class="copy-mini" data-copy-plan="${x.id}">Kopieren</button><button class="danger delete-mini" data-delete-plan="${x.id}" ${canDelete?'':'disabled'}>Löschen</button>`:deletable?`<button class="danger delete-mini" data-delete-master="${k}:${x.id}">Löschen</button>`:''}</div></div>`}
 function admin(){const activeEmails=new Set(state.users.map(u=>String(u.email||'').toLowerCase())),openInvites=state.invites.filter(i=>i.active!==false&&!i.used&&!activeEmails.has(String(i.email||'').toLowerCase()));const users=`<section class="master-section"><div class="master-heading"><h2>Benutzer</h2><button id="newInvite" class="add-small">+ Einladen</button></div><div class="master-list">${state.users.map(u=>`<div class="master-row"><div><strong>${esc(u.name||u.email)}</strong><small>${esc(u.email)} · ${u.active===false?'Gesperrt':'Aktiv'}</small></div><button data-toggle-user="${u.id}:${u.active===false?'1':'0'}">${u.active===false?'Aktivieren':'Sperren'}</button></div>`).join('')}${openInvites.map(i=>`<div class="master-row"><div><strong>${esc(i.name)}</strong><small>${esc(i.email)} · Code: ${esc(i.id)}</small></div><div class="row-actions"><button data-copy-code="${i.id}">Code kopieren</button><button class="danger delete-mini" data-delete-invite="${i.id}">Löschen</button></div></div>`).join('')}</div></section>`;const trainerInfo=`<section class="master-section"><div class="master-heading"><h2>Trainerteam informieren</h2></div><div class="master-list"><div class="master-row"><div class="master-info"><strong>${esc(ent(state.plans,state.activePlan).name)}</strong><small>Aktuell für Benutzer freigegebener Trainingsplan</small></div><button id="waTrainerTeam" class="primary">Per WhatsApp informieren</button></div></div></section>`;$('#adminView').innerHTML=trainerInfo+users+schedulePanel()+groups.map(([k,t])=>{const a=[...state[k]].sort(sort);return `<section class="master-section"><div class="master-heading"><h2>${t}</h2><button class="add-small" data-new="${k}">+ Neu</button></div><div class="master-list">${a.map((x,i)=>row(k,x,i,a)).join('')}</div></section>`}).join('');
 bindSchedulePanel();$('#waTrainerTeam').onclick=shareActivePlanWithTrainers;$('#newInvite').onclick=()=>{$('#inviteForm').reset();$('#inviteDialog').showModal()};$$('[data-copy-code]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copyCode);msg('Einladungscode kopiert.')});$$('[data-delete-invite]').forEach(b=>b.onclick=async()=>{if(confirm('Offene Einladung wirklich löschen?'))await deleteDoc(doc(db,'invites',b.dataset.deleteInvite))});$$('[data-toggle-user]').forEach(b=>b.onclick=async()=>{const[id,v]=b.dataset.toggleUser.split(':');await updateDoc(doc(db,'users',id),{active:v==='1',updatedAt:serverTimestamp()});msg(v==='1'?'Benutzer aktiviert.':'Benutzer gesperrt.')});$$('[data-new]').forEach(b=>b.onclick=()=>openMaster(b.dataset.new));$$('[data-edit]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.edit.split(':');openMaster(k,id)});$$('[data-move]').forEach(b=>b.onclick=()=>moveItem(...b.dataset.move.split(':')));$$('[data-activate-plan]').forEach(b=>b.onclick=async()=>{const planId=b.dataset.activatePlan,plan=state.plans.find(p=>p.id===planId);try{await setDoc(doc(db,'settings','global'),{activePlan:planId,manualAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedBy:state.user.uid},{merge:true});state.basePlan=planId;state.manualAt={toMillis:()=>Date.now()};state.activePlan=planId;saveCache();render();msg(`„${plan?.name||'Trainingsplan'}“ ist jetzt für Benutzer aktiv.`)}catch(error){console.error(error);msg('Plan konnte nicht für Benutzer aktiviert werden.')}});$$('[data-copy-plan]').forEach(b=>b.onclick=()=>copyPlan(b.dataset.copyPlan));$$('[data-delete-plan]').forEach(b=>b.onclick=()=>deletePlan(b.dataset.deletePlan));$$('[data-delete-master]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.deleteMaster.split(':');deleteMasterItem(k,id)})}
-// Planwechsel werden auf jedem Client anhand der Firestore-Termine berechnet.
+// Planwechsel: Master verwaltet Termine, die serverseitige Funktion aktiviert sie unabhaengig vom Browser.
 function berlinParts(date=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return parts}
 function berlinNow(){const x=berlinParts();return `${x.year}-${x.month}-${x.day}T${x.hour}:${x.minute}`}
 function nextSaturday(){const now=berlinNow(),date=new Date(now.slice(0,10)+'T12:00:00Z'),day=date.getUTCDay(),days=(6-day+7)%7;date.setUTCDate(date.getUTCDate()+days);const candidate=date.toISOString().slice(0,10)+'T19:00';if(candidate<=now)date.setUTCDate(date.getUTCDate()+7);return date.toISOString().slice(0,10)}
 function effectivePlan(){const manual=state.manualAt?.toMillis?.()||0;const now=berlinNow();const due=state.planSwitches.filter(x=>x.status==='pending'&&x.localAt<=now&&state.plans.some(p=>p.id===x.planId&&p.active!==false)).sort((a,b)=>a.localAt.localeCompare(b.localAt));const last=due.at(-1);if(!last)return state.basePlan||state.activePlan;const at=Date.parse(last.localAt+berlinOffset(last.localAt));return at>manual?last.planId:(state.basePlan||state.activePlan)}
 function berlinOffset(local){const d=new Date(local+':00Z');const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',timeZoneName:'shortOffset'});const zone=fmt.formatToParts(d).find(x=>x.type==='timeZoneName')?.value||'GMT+1';const m=zone.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);return m?(m[1]+m[2].padStart(2,'0')+':'+(m[3]||'00')):'+01:00'}
 let planSwitchTimer=null;
-// Aktualisiert den aktiven Plan direkt zum naechsten vorgemerkten Zeitpunkt.
 function armPlanSwitchTimer(){
  clearTimeout(planSwitchTimer);planSwitchTimer=null;
  if(!state.user||!state.ready)return;
- const now=berlinNow();
- const next=state.planSwitches.filter(x=>x.status==='pending'&&x.localAt>now&&state.plans.some(p=>p.id===x.planId&&p.active!==false)).sort((a,b)=>a.localAt.localeCompare(b.localAt))[0];
+ const next=state.planSwitches.filter(x=>x.status==='pending'&&x.localAt>berlinNow()&&state.plans.some(p=>p.id===x.planId&&p.active!==false)).sort((a,b)=>a.localAt.localeCompare(b.localAt))[0];
  if(!next)return;
  const due=Date.parse(next.localAt+berlinOffset(next.localAt));
- if(!Number.isFinite(due))return;
- planSwitchTimer=setTimeout(()=>{planSwitchTimer=null;if(state.user&&state.ready)render()},Math.max(100,Math.min(due-Date.now()+200,2147483647)));
+ if(Number.isFinite(due))planSwitchTimer=setTimeout(()=>{planSwitchTimer=null;if(state.user&&state.ready)render()},Math.max(100,Math.min(due-Date.now()+200,2147483647)));
 }
 function refreshEffectivePlan(){if(!state.user||!state.ready)return;if(effectivePlan()!==state.activePlan)render();else armPlanSwitchTimer()}
 function schedulePanel(){const items=[...state.planSwitches].sort((a,b)=>a.localAt.localeCompare(b.localAt)||a.id.localeCompare(b.id)),pending=items.filter(x=>x.status==='pending'),past=items.filter(x=>x.status!=='pending');const row=x=>`<div class="schedule-row"><div><strong>${esc(x.localAt.slice(8,10)+'.'+x.localAt.slice(5,7)+'.'+x.localAt.slice(0,4))} · ${esc(x.localAt.slice(11))} Uhr</strong><small>${esc(ent(state.plans,x.planId).name)} · ${x.status==='pending'?'⏳ Geplant':x.status==='done'?'✓ Aktiviert':'⚠ Nicht aktiviert'}</small></div><div class="schedule-actions">${x.status==='pending'?`<button data-schedule-edit="${esc(x.id)}">Bearbeiten</button><button class="danger" data-schedule-delete="${esc(x.id)}">Löschen</button>`:''}</div></div>`;return `<section class="master-section"><div class="master-heading"><h2>🗓 Automatische Planaktivierung</h2><button id="scheduleAdd" class="add-small">+ Planwechsel</button></div><p class="small-note">Vorgabe: Samstag, 19:00 Uhr · Europe/Berlin. Ohne weitere Termine bleibt der letzte Plan aktiv.</p><div class="master-list">${pending.map(row).join('')||'<div class="empty">Keine Planwechsel vorgemerkt.</div>'}${past.length?`<details><summary>Vergangene Wechsel (${past.length})</summary>${past.slice(-20).map(row).join('')}</details>`:''}</div></section>`}
@@ -144,9 +141,34 @@ onAuthStateChanged(auth,async u=>{
   }
   await seedData();subscribe();show();
 });
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
-setInterval(refreshEffectivePlan,5000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshEffectivePlan()});
-window.addEventListener("focus",refreshEffectivePlan);
-window.addEventListener("pageshow",refreshEffectivePlan);
-window.addEventListener("online",refreshEffectivePlan);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
+// Kein 15-Sekunden-Polling: Firestore-Snapshots aktualisieren manuelle Wechsel sofort.
+// Ein eigener Timer aktualisiert zeitgesteuerte Wechsel.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshEffectivePlan();checkAppUpdate()}});
+window.addEventListener('pageshow',()=>{refreshEffectivePlan();checkAppUpdate()});
+window.addEventListener('focus',()=>{refreshEffectivePlan();checkAppUpdate()});
+window.addEventListener('online',refreshEffectivePlan);
+
+// Versionspruefung ausschliesslich beim Start und bei Rueckkehr in den Vordergrund.
+const RUNNING_VERSION=window.APP_VERSION||'1.4.2';
+let updateCheck=null,updateReloading=false;
+async function checkAppUpdate(){
+ if(updateCheck||updateReloading||!navigator.onLine)return updateCheck;
+ updateCheck=(async()=>{
+  try{
+   const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+   if(!r.ok)return;
+   const data=await r.json();
+   if(!data.version||data.version===RUNNING_VERSION)return;
+   updateReloading=true;
+   if('serviceWorker'in navigator){
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg){await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}
+   }
+   // Neuladen nur bei neuer Version; die URL ist identisch, kein Reload-Loop.
+   window.location.reload();
+  }catch(e){console.info('Versionspruefung nicht verfuegbar:',e)}
+ })().finally(()=>{updateCheck=null});
+ return updateCheck;
+}
+checkAppUpdate();

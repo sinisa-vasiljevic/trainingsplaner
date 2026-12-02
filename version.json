@@ -1,6 +1,6 @@
 {
   "app": "Trainingsplaner",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "buildDate": "2026-12-02",
-  "source": "Automatische Planwechsel mit Aktualisierung in geoeffneter App"
+  "source": "Echtzeit-Planwechsel und automatische Updates bei App-Aktivierung"
 }
