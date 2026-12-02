@@ -1,6 +1,6 @@
 {
   "app": "Trainingsplaner",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "buildDate": "2026-12-02",
-  "source": "Hallentraining hellblau mit schwarzer Schrift und Hallenname in bestehender Zeile"
+  "source": "Kostenlose zeitgesteuerte Plananzeige ohne Cloud Functions"
 }
