@@ -1,6 +1,6 @@
 {
   "app": "Trainingsplaner",
-  "version": "1.3.0",
-  "buildDate": "2026-11-17",
-  "source": "Ausgelagerte Heimspiele zentral mit Spielort; FUSSBALL.DE-Link bleibt erhalten"
+  "version": "1.3.1",
+  "buildDate": "2026-12-02",
+  "source": "Hallentraining hellblau mit schwarzer Schrift und Hallenname in bestehender Zeile"
 }
