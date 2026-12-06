@@ -30,3 +30,7 @@
 .plan-activation-highlight .master-list{background:transparent}
 .plan-activation-highlight .schedule-row{background:#fff;border:1px solid #b4d7ec;border-radius:12px;box-shadow:0 2px 7px rgba(6,74,128,.1);margin:8px 0}
 @media(max-width:480px){.master-section.plan-activation-highlight{padding:12px}.plan-activation-highlight .master-heading{gap:8px;flex-wrap:wrap}.plan-activation-highlight #scheduleAdd{width:100%}}
+
+/* 1.4.5: Hallentraining wie in 1.3.1 hervorheben */
+.session-card.hall-card{background:#d9f0ff}
+.session-card.hall-card .session-meta{color:#16231b;font-weight:850}
